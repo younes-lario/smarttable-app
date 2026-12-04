@@ -235,8 +235,14 @@ textarea.input{min-height:76px;resize:vertical}
 .tabs button{flex:1;border:0;background:transparent;border-radius:9px;min-height:40px;font-size:15px;color:var(--ink-2);display:flex;align-items:center;justify-content:center;gap:6px}
 .tabs button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow);font-weight:650}
 /* floor plan */
-.floorbar{display:flex;gap:8px;align-items:center;margin-bottom:8px}
-.floorbar .filters{flex:1;margin:0}
+.floorbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}
+.floorlbl{font-size:13px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+.floorlbl b{font-size:17px;color:var(--ink);margin-inline-start:4px}
+.floorstep{display:flex;align-items:center;gap:8px}
+.floorstep .iconbtn{width:38px;height:38px}
+.timerow{margin:0 -16px 8px;padding:0 16px 6px;scroll-padding:0 16px;
+  -webkit-mask-image:linear-gradient(to left,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%);mask-image:linear-gradient(to left,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%)}
+@media (min-width:900px){.timerow{margin:0 0 8px;padding:0 16px 6px}}
 .floorsum{display:flex;gap:6px 14px;font-size:13px;color:var(--ink-2);margin:2px 2px 10px;flex-wrap:wrap}
 .floorsum span{display:inline-flex;align-items:center;gap:6px}
 .floorsum i{display:inline-block;width:12px;height:12px;border-radius:4px;border:1.5px solid}
@@ -436,9 +442,12 @@ textarea.input{min-height:76px;resize:vertical}
      </div>
      <div id="floor-pane" class="hidden">
       <div class="floorbar">
-        <div class="filters" id="floor-times"></div>
+        <div class="floorstep"><button id="b-at-prev" class="iconbtn" aria-label="نصف ساعة قبل"><svg class="i"><use href="#i-chev-r"/></svg></button>
+          <span class="floorlbl" id="floor-lbl">الصالة الساعة</span>
+          <button id="b-at-next" class="iconbtn" aria-label="نصف ساعة بعد"><svg class="i"><use href="#i-chev-l"/></svg></button></div>
         <button id="b-edit-layout" class="chip hidden"><svg class="i"><use href="#i-edit"/></svg>تصميم</button>
       </div>
+      <div class="filters timerow" id="floor-times"></div>
       <div class="floorsum" id="floorsum"></div>
       <div id="floor-banner"></div>
       <p class="edithint hidden" id="edit-hint">اسحب الطاولة لتحريكها، واضغط عليها لتعديل اسمها ومقاعدها وشكلها.</p>
@@ -657,10 +666,10 @@ async function loadContext(){
   sel.replaceChildren(...S.branches.map(b => el('option',{value:b.id}, b.name)));
   sel.classList.toggle('hidden', S.branches.length < 2);
   show('v-app');
-  await Promise.all([loadTables(), loadPolicy()]);
+  await Promise.all([loadTables(), loadPolicy(), loadHours()]);
   setDay(todayStr());
 }
-$('branch-select').addEventListener('change', async e => { S.branch = S.branches.find(b => b.id === e.target.value); $('branch-name').textContent = S.branch.name; await Promise.all([loadTables(), loadPolicy()]); loadDay(); });
+$('branch-select').addEventListener('change', async e => { S.branch = S.branches.find(b => b.id === e.target.value); $('branch-name').textContent = S.branch.name; await Promise.all([loadTables(), loadPolicy(), loadHours()]); loadDay(); });
 
 // ======================================================================
 // SETUP (first login)
@@ -1132,6 +1141,21 @@ async function loadTables(){
   if (error) ({ data } = await sb.from('dining_tables').select(TCOLS_BASE).eq('branch_id', S.branch.id).eq('is_active', true));
   S.tables = (data || []).sort(byLabel);
 }
+async function loadHours(){
+  const { data } = await sb.from('business_hours').select('weekday, opens, closes, last_seating, is_closed').eq('branch_id', S.branch?.id);
+  S.hours = {}; for (const h of data || []) S.hours[h.weekday] = h;
+}
+// every 30 minutes from opening to last seating for that day (after-midnight included); fallback 12:00-23:30
+function daySlots(d){
+  const h = (S.hours || {})[new Date(d + 'T12:00:00Z').getUTCDay()];
+  const toMin = t => { const [a,b] = String(t).slice(0,5).split(':').map(Number); return a*60 + b; };
+  let a = 12*60, z = 23*60 + 30;
+  if (h && !h.is_closed){ a = toMin(h.opens); z = toMin(h.last_seating || h.closes); if (z <= a) z += 24*60; }
+  a = Math.ceil(a / 30) * 30;
+  const out = []; for (let m = a; m <= z; m += 30){ const mm = m % (24*60); out.push(String(Math.floor(mm/60)).padStart(2,'0') + ':' + String(mm%60).padStart(2,'0')); }
+  return out;
+}
+const slotKey = t => (+t.slice(0,2) < 5 ? '2' : '1') + t;        // after-midnight sorts last
 async function loadPolicy(){
   const { data } = await sb.from('booking_policies').select('default_duration_min, large_party_threshold, large_party_duration_min').eq('branch_id', S.branch?.id).limit(1);
   S.policy = (data && data[0]) || { default_duration_min:90, large_party_threshold:8, large_party_duration_min:120 };
@@ -1214,11 +1238,17 @@ function liveState(t){
 function renderLive(){
   if (S.view !== 'floor' || S.draft) return;
   const isToday = S.day === todayStr();
-  const hours = [...new Set([...S.rows.filter(r => BLOCKING.includes(r.status)).map(r => hm(r.starts_at)), '13:00','14:00','19:00','20:00','21:00','22:00'])]
-    .sort((a,b) => ((+a.slice(0,2) < 5 ? '2' : '1') + a).localeCompare((+b.slice(0,2) < 5 ? '2' : '1') + b));
-  const opts = [...(isToday ? [['now','الآن']] : []), ...hours.map(h => [h, h])];
-  if (!opts.some(([v]) => v === S.floorAt)) S.floorAt = opts[0][0];
+  const slots = daySlots(S.day);
+  const opts = [...(isToday ? [['now','الآن']] : []), ...slots.map(h => [h, h])];
+  if (!opts.some(([v]) => v === S.floorAt)){                                    // off-grid value: snap to the nearest slot
+    const want = S.floorAt === 'now' ? null : slotKey(S.floorAt);
+    S.floorAt = want ? (slots.find(x => slotKey(x) >= want) || slots.at(-1)) : (slots.find(x => x === '20:00') || opts[0][0]);
+  }
+  S.floorOpts = opts.map(o => o[0]);
+  const shown = S.floorAt === 'now' ? hm(new Date().toISOString()) : S.floorAt;
+  $('floor-lbl').replaceChildren('الصالة الساعة ', el('b',{class:'num', id:'floor-at'}, shown));
   $('floor-times').replaceChildren(...opts.map(([v,l]) => el('button', { class:'chip num', 'aria-pressed': String(v === S.floorAt), onclick:() => { S.floorAt = v; renderLive(); } }, l)));
+  requestAnimationFrame(() => { const c = $('floor-times'), sel = c.querySelector('[aria-pressed=true]'); if (sel) c.scrollLeft += (sel.getBoundingClientRect().left + sel.offsetWidth/2) - (c.getBoundingClientRect().left + c.clientWidth/2); });
   $('b-edit-layout').classList.toggle('hidden', !canDesign());
   $('floor-banner').replaceChildren(S.geom ? '' : el('div',{class:'banner', style:'background:var(--amber-soft);color:var(--amber)'}, 'لحفظ تصميم المخطط وتغيير الطاولات، شغّل ملف 07 في Supabase.'));
   const tables = withLayout(S.tables);
@@ -1229,6 +1259,13 @@ function renderLive(){
     el('span',{}, el('i',{class:'lg-due'}), `بانتظار الضيف ${count('due')}`), el('span',{}, el('i',{class:'lg-soon'}), `محجوزة قريباً ${count('soon')}`));
   renderFloor($('floor'), tables, { mode:'live', stateOf: liveState, onTap: openTableInfo });
 }
+
+function stepFloor(dir){ const o = S.floorOpts || []; let i = o.indexOf(S.floorAt);
+  if (S.floorAt === 'now'){ const k = slotKey(hm(new Date().toISOString())); i = o.findIndex(x => x !== 'now' && slotKey(x) >= k); if (dir < 0) i--; else if (i < 0) i = o.length - 1; else if (slotKey(o[i]) === k) i++; }
+  else i += dir;
+  i = Math.max(0, Math.min(o.length - 1, i)); S.floorAt = o[i]; renderLive(); }
+$('b-at-prev').addEventListener('click', () => stepFloor(-1));
+$('b-at-next').addEventListener('click', () => stepFloor(1));
 
 // tabs
 document.querySelectorAll('#tabs [data-tab]').forEach(b => b.addEventListener('click', () => {
@@ -1299,7 +1336,7 @@ function busyMap(rows, win, excludeId){
   return m;
 }
 async function openPicker(ctx){
-  P = { ...ctx, sel: [...(ctx.ids || [])] };
+  P = { ...ctx, sel: [...(ctx.ids || [])], orig: [...(ctx.ids || [])], touched: false };
   P.rows = await rowsForDay(ctx.date);
   P.win = windowOf(ctx.date, ctx.time, ctx.party, ctx.keepMins);
   P.busy = busyMap(P.rows, P.win, ctx.excludeId);
@@ -1319,13 +1356,17 @@ function drawPicker(){
   }});
   const seats = seatsOf(P.sel), short = P.sel.length && seats < P.party;
   $('picksum').className = 'picksum' + (short ? ' warn' : '');
-  $('picksum').textContent = !P.sel.length ? 'اضغط على طاولة متاحة (يمكن اختيار أكثر من واحدة)'
-    : `${labelsOf(P.sel).join(' + ')} · ${seats} مقاعد` + (short ? ` — أقل من العدد (${P.party})` : '');
+  const moving = P.orig.length && !P.touched;
+  $('picksum').textContent = moving ? `الآن: ${labelsOf(P.orig).join(' + ')} — اضغط الطاولة الجديدة لنقل الحجز إليها`
+    : !P.sel.length ? 'اضغط على طاولة متاحة (اضغط طاولة ثانية لضمّها)'
+    : `${labelsOf(P.sel).join(' + ')} · ${seats} مقاعد` + (short ? ` — أقل من العدد (${P.party})` : '') + (P.sel.length === 1 ? ' · اضغط طاولة ثانية لضمّها' : '');
 }
 function pickTap(t){
   const b = P.busy[t.id];
   if (b){ const nm = (b.guest_name || '').trim(); toast(`${t.label} محجوزة ${hm(b.starts_at)}–${hm(b.ends_at)} · ${nm.length > 24 ? nm.slice(0,24) + '…' : nm}`, { ms:2500 }); return; }
-  P.sel = P.sel.includes(t.id) ? P.sel.filter(x => x !== t.id) : [...P.sel, t.id];
+  if (!P.touched && P.orig.length){ P.sel = [t.id]; P.touched = true; drawPicker(); return; }   // first tap = MOVE to this table
+  P.touched = true;
+  P.sel = P.sel.includes(t.id) ? P.sel.filter(x => x !== t.id) : [...P.sel, t.id];                // next taps = join / remove
   drawPicker();
 }
 const closeP = () => closeS('psheet','pscrim');
@@ -1373,7 +1414,7 @@ function changeTable(r){
 $('b-edit-layout').addEventListener('click', () => {
   if (!S.geom){ toast('شغّل ملف 07 في Supabase أولاً لحفظ التصميم.', { error:true }); return; }
   S.draft = withLayout(S.tables).map(t => ({ ...t, _dirty: !!t._auto }));
-  ['tabs','b-new','floor-times','b-edit-layout','floorsum'].forEach(id => $(id).classList.add('hidden'));
+  ['tabs','b-new','floor-times','b-edit-layout','floorsum','floor-lbl','b-at-prev','b-at-next'].forEach(id => $(id).classList.add('hidden'));
   ['edittools','edit-hint'].forEach(id => $(id).classList.remove('hidden'));
   renderEdit();
 });
@@ -1391,7 +1432,7 @@ function renderEdit(){
 function exitEdit(){
   S.draft = null;
   ['edittools','edit-hint'].forEach(id => $(id).classList.add('hidden'));
-  ['tabs','floor-times','floorsum'].forEach(id => $(id).classList.remove('hidden'));
+  ['tabs','floor-times','floorsum','floor-lbl','b-at-prev','b-at-next'].forEach(id => $(id).classList.remove('hidden'));
   $('b-new').classList.toggle('hidden', S.role === 'viewer');
   renderLive();
 }
