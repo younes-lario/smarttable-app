@@ -32,6 +32,9 @@
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
+html,body{overflow-x:hidden;max-width:100%}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;display:block}
+.row2>*{min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);
   font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Arabic","Segoe UI","Noto Sans Arabic",Tahoma,sans-serif;
   -webkit-font-smoothing:antialiased;}
@@ -64,7 +67,8 @@ select.branch{border:1px solid var(--line);background:var(--surface);border-radi
 .seg button{border:0;background:transparent;border-radius:9px;padding:8px 12px;font-size:14px;color:var(--ink-2);min-height:38px}
 .seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow);font-weight:600}
 .datepick{position:relative}
-.datepick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.datepick{overflow:hidden}
+.datepick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;-webkit-appearance:none;appearance:none;min-width:0;font-size:16px}
 
 /* ---------- stats ---------- */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
@@ -226,6 +230,53 @@ textarea.input{min-height:76px;resize:vertical}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:6px 16px 18px;box-shadow:var(--shadow)}
 .setup{max-width:560px;margin:0 auto}
 
+/* tabs */
+.tabs{display:flex;background:var(--surface-2);border-radius:12px;padding:3px;gap:2px;margin-bottom:14px}
+.tabs button{flex:1;border:0;background:transparent;border-radius:9px;min-height:40px;font-size:15px;color:var(--ink-2);display:flex;align-items:center;justify-content:center;gap:6px}
+.tabs button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow);font-weight:650}
+/* floor plan */
+.floorbar{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.floorbar .filters{flex:1;margin:0}
+.floorsum{display:flex;gap:6px 14px;font-size:13px;color:var(--ink-2);margin:2px 2px 10px;flex-wrap:wrap}
+.floorsum span{display:inline-flex;align-items:center;gap:6px}
+.floorsum i{display:inline-block;width:12px;height:12px;border-radius:4px;border:1.5px solid}
+.lg-free{border-color:var(--brand)!important} .lg-busy{background:var(--brand);border-color:var(--brand)!important}
+.lg-due{background:var(--amber-soft);border-color:var(--amber)!important} .lg-soon{border-color:var(--amber)!important;border-style:dashed!important}
+.lg-blocked{background:var(--surface-2);border-color:var(--line-2)!important} .lg-sel{background:var(--ink);border-color:var(--ink)!important}
+.floor{position:relative;width:100%;min-height:200px;background-color:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;
+  background-image:radial-gradient(var(--line-2) 1px, transparent 1.2px);background-size:18px 18px}
+.floor.editing{outline:2px dashed var(--brand);outline-offset:-2px}
+.ft{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1.5px solid var(--line-2);background:var(--surface);border-radius:10px;
+  line-height:1.15;text-align:center;padding:2px;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:box-shadow .15s,transform .1s,background .15s}
+.ft.round{border-radius:50%}
+.ft b{font-size:13px;font-weight:700}
+.ft small{font-size:10.5px;color:var(--ink-3);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.ft.free{border-color:var(--brand)}
+.ft.busy{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)} .ft.busy small{color:var(--brand-ink);opacity:.9}
+.ft.due{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)} .ft.due small{color:var(--amber)}
+.ft.late{box-shadow:0 0 0 3px var(--red-soft);border-color:var(--red)}
+.ft.soon{border-color:var(--amber);border-style:dashed} .ft.soon small{color:var(--amber);font-weight:600}
+.ft.blocked{background:var(--surface-2);border-color:var(--line);color:var(--ink-3);cursor:not-allowed}
+.ft.sel{background:var(--ink);border-color:var(--ink);color:var(--bg)} .ft.sel small{color:var(--bg)}
+.ft.suggest::after{content:"★";position:absolute;top:1px;inset-inline-end:4px;font-size:11px;color:var(--gold)}
+.ft.vip:not(.busy):not(.sel):not(.due){border-color:var(--gold)}
+.floor.editing .ft{touch-action:none;cursor:grab;box-shadow:var(--shadow)}
+.ft.dragging{box-shadow:var(--shadow-lg);transform:scale(1.05);z-index:3;cursor:grabbing}
+.ft.dirty{outline:2px solid var(--gold);outline-offset:1px}
+.ft.overlap{outline:2px solid var(--red);outline-offset:1px;background:var(--red-soft)!important}
+.edittools{display:flex;gap:8px;margin-top:12px;position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:15}
+.edithint{font-size:13px;color:var(--ink-3);margin:0 2px 8px}
+.tablefield{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line-2);background:var(--surface);border-radius:12px;padding:10px 14px;min-height:48px;text-align:start;font-size:16px}
+.tablefield.bad{border-color:var(--red);box-shadow:0 0 0 3px var(--red-soft)}
+.tablefield span{flex:1;font-weight:600} .tablefield em{font-style:normal;color:var(--ink-3);font-size:13px}
+.tablefield.empty span{font-weight:400;color:var(--ink-3)}
+.picksum{flex:1;font-size:14px;color:var(--ink-2);align-self:center;min-width:0}
+.picksum.warn{color:var(--amber)}
+.ti-line{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.ti-line:last-child{border-bottom:0}
+.sec-t{font-size:13px;font-weight:600;color:var(--ink-3);margin:16px 2px 6px}
+.sheet.top{z-index:51} .scrim.top{z-index:50}
+
 /* desktop / tablet */
 @media (min-width:900px){
   .layout{display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start}
@@ -329,6 +380,11 @@ textarea.input{min-height:76px;resize:vertical}
     <button id="b-logout" class="iconbtn" aria-label="خروج"><svg class="i"><use href="#i-logout"/></svg></button>
   </div>
 
+  <div class="tabs" id="tabs" role="tablist">
+    <button data-tab="list" aria-pressed="true"><svg class="i"><use href="#i-cal"/></svg>الحجوزات</button>
+    <button data-tab="floor" aria-pressed="false"><svg class="i"><use href="#i-table"/></svg>الصالة</button>
+  </div>
+
   <section id="search-view" class="hidden">
     <div class="searchbar">
       <input id="q" class="input" type="search" placeholder="اسم الضيف أو رقم الجوال" autocomplete="off" enterkeyhint="search">
@@ -361,6 +417,7 @@ textarea.input{min-height:76px;resize:vertical}
     </aside>
 
     <section>
+     <div id="list-pane">
       <div class="filters" id="filters">
         <button class="chip" data-f="all">الكل</button>
         <button class="chip" data-f="waiting">لم يصلوا</button>
@@ -376,6 +433,22 @@ textarea.input{min-height:76px;resize:vertical}
       <div class="activefilters hidden" id="activefilters"><span id="af-text"></span><button class="linkbtn" id="b-clear-filters">مسح</button></div>
       <div id="banner"></div>
       <div id="list"></div>
+     </div>
+     <div id="floor-pane" class="hidden">
+      <div class="floorbar">
+        <div class="filters" id="floor-times"></div>
+        <button id="b-edit-layout" class="chip hidden"><svg class="i"><use href="#i-edit"/></svg>تصميم</button>
+      </div>
+      <div class="floorsum" id="floorsum"></div>
+      <div id="floor-banner"></div>
+      <p class="edithint hidden" id="edit-hint">اسحب الطاولة لتحريكها، واضغط عليها لتعديل اسمها ومقاعدها وشكلها.</p>
+      <div class="floor" id="floor"></div>
+      <div class="edittools hidden" id="edittools">
+        <button class="btn" id="b-add-table"><svg class="i"><use href="#i-plus"/></svg>طاولة</button>
+        <button class="btn" id="b-cancel-layout">إلغاء</button>
+        <button class="btn primary grow" id="b-save-layout">حفظ المخطط</button>
+      </div>
+     </div>
     </section>
   </div>
 </main>
@@ -414,6 +487,10 @@ textarea.input{min-height:76px;resize:vertical}
       <div class="chips" id="time-chips"></div>
       <div id="n-when-hint" class="hint hidden"></div>
     </div>
+    <div class="field"><div class="lbl">الطاولة <em>تختارها أنت من الخريطة</em></div>
+      <button type="button" class="tablefield empty" id="n-table"><svg class="i"><use href="#i-table"/></svg><span id="n-table-text">تلقائي — أنسب طاولة</span><em>اختيار من الخريطة</em></button>
+      <div id="n-table-hint" class="hint hidden"></div>
+    </div>
     <div class="field"><div class="lbl">القناة</div><div class="chips" id="channel-chips" style="margin-top:0"></div></div>
     <div class="field"><div class="lbl">المناسبة <em>اختياري</em></div><div class="chips" id="occasion-chips" style="margin-top:0"></div></div>
     <div class="field"><label for="n-remarks">طلبات خاصة <em>اختياري</em></label>
@@ -425,6 +502,27 @@ textarea.input{min-height:76px;resize:vertical}
     <button id="b-check" class="btn">تحقق من التوفر</button>
     <button id="b-save" class="btn primary grow">احجز</button>
   </div>
+</div>
+
+<!-- table info / table editor -->
+<div id="tscrim" class="scrim hidden"></div>
+<div id="tsheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="tsheet-title">
+  <div class="sheet-h"><h2 id="tsheet-title"></h2>
+    <button id="b-tsheet-close" class="iconbtn" aria-label="إغلاق"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sheet-b" id="tsheet-body"></div>
+  <div class="sheet-f" id="tsheet-foot"></div>
+</div>
+<!-- table picker (opens above the booking form) -->
+<div id="pscrim" class="scrim top hidden"></div>
+<div id="psheet" class="sheet top hidden" role="dialog" aria-modal="true" aria-labelledby="psheet-title">
+  <div class="sheet-h"><h2 id="psheet-title">اختر الطاولة</h2>
+    <button id="b-psheet-close" class="iconbtn" aria-label="إغلاق"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sheet-b">
+    <div id="pick-info" style="font-size:13.5px;color:var(--ink-2);margin-bottom:8px"></div>
+    <div class="floorsum"><span><i class="lg-free"></i>متاحة</span><span><i class="lg-blocked"></i>محجوزة في هذا الوقت</span><span><i class="lg-sel"></i>اختيارك</span><span style="color:var(--gold)">★ الأنسب للعدد</span></div>
+    <div class="floor" id="pfloor"></div>
+  </div>
+  <div class="sheet-f"><div class="picksum" id="picksum"></div><button class="btn primary" id="b-pick-done" style="min-width:110px">تم</button></div>
 </div>
 
 <div id="toast-host"></div>
@@ -441,7 +539,8 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 
 const S = { user: null, org: null, role: null, branches: [], branch: null, day: null, rows: [], visits: {},
-            filter: 'all', meal: '', channel: '', occasion: '', loading: false, editing: null, busy: false, dupOk: false, guest: null };
+            filter: 'all', meal: '', channel: '', occasion: '', loading: false, editing: null, busy: false, dupOk: false, guest: null,
+            tables: [], policy: null, geom: true, view: 'list', floorAt: 'now', draft: null, pickIds: [], walkIn: false };
 
 // ---------- vocab ----------
 const STATUS = { pending:'بانتظار التأكيد', confirmed:'مؤكد', arrived:'وصل', seated:'جالس', completed:'انتهى', cancelled:'ملغى', no_show:'لم يحضر' };
@@ -457,7 +556,8 @@ const REASONS = {
   no_table_free:'لا توجد طاولة متاحة لهذا العدد في هذا الوقت.', table_just_taken:'الطاولة حُجزت للتو. جرّب وقتاً آخر.',
   table_not_in_branch:'الطاولة ليست في هذا الفرع.', guest_name_required:'اكتب اسم الضيف.',
   'invalid_phone_format_use_+9665XXXXXXXX':'رقم الجوال غير صحيح.', not_allowed:'ليست لديك صلاحية لهذا الإجراء.',
-  reservation_not_found:'الحجز غير موجود.', cannot_move_after_seating:'لا يمكن تغيير الوقت أو العدد بعد جلوس الضيف.'
+  reservation_not_found:'الحجز غير موجود.', cannot_move_after_seating:'لا يمكن تغيير الوقت أو العدد بعد جلوس الضيف.',
+  choose_a_table:'اختر طاولة واحدة على الأقل.', cannot_change_finished:'لا يمكن تعديل حجز منتهٍ أو ملغى.'
 };
 const reason = r => REASONS[r] || 'حدث خطأ غير متوقع.';
 const ACTIVE = ['pending','confirmed','arrived','seated','completed'];
@@ -496,10 +596,11 @@ const fmtDate = new Intl.DateTimeFormat('en-CA',{timeZone:TZ});
 const fmtHM = new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 const fmtDayLong = new Intl.DateTimeFormat('ar-u-nu-latn-ca-gregory',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
 const fmtDayShort = new Intl.DateTimeFormat('ar-u-nu-latn-ca-gregory',{day:'numeric',month:'short',timeZone:'UTC'});
-const todayStr = () => fmtDate.format(new Date());
+const calToday = () => fmtDate.format(new Date());
 const addDays = (d,n) => { const x = new Date(d+'T12:00:00Z'); x.setUTCDate(x.getUTCDate()+n); return x.toISOString().slice(0,10); };
 const hm = iso => fmtHM.format(new Date(iso));
 function serviceDay(iso){ const d = new Date(iso); const local = fmtDate.format(d); return +hm(iso).slice(0,2) < 5 ? addDays(local,-1) : local; }
+const todayStr = () => serviceDay(new Date().toISOString());   // before 05:00 we are still in last night's service
 const dayRange = d => [`${d}T05:00:00${OFFSET}`, `${addDays(d,1)}T05:00:00${OFFSET}`];
 function relDay(d){ const t = todayStr(); return d === t ? 'اليوم' : d === addDays(t,1) ? 'غداً' : d === addDays(t,-1) ? 'أمس' : null; }
 function toE164(raw){
@@ -556,9 +657,10 @@ async function loadContext(){
   sel.replaceChildren(...S.branches.map(b => el('option',{value:b.id}, b.name)));
   sel.classList.toggle('hidden', S.branches.length < 2);
   show('v-app');
+  await Promise.all([loadTables(), loadPolicy()]);
   setDay(todayStr());
 }
-$('branch-select').addEventListener('change', e => { S.branch = S.branches.find(b => b.id === e.target.value); $('branch-name').textContent = S.branch.name; loadDay(); });
+$('branch-select').addEventListener('change', async e => { S.branch = S.branches.find(b => b.id === e.target.value); $('branch-name').textContent = S.branch.name; await Promise.all([loadTables(), loadPolicy()]); loadDay(); });
 
 // ======================================================================
 // SETUP (first login)
@@ -588,7 +690,7 @@ $('b-setup').addEventListener('click', async () => {
 // ======================================================================
 // DAY VIEW
 // ======================================================================
-function setDay(d){ S.day = d; $('day').value = d;
+function setDay(d){ S.day = d; $('day').value = d; S.floorAt = (d === todayStr()) ? 'now' : '20:00';
   const rel = relDay(d); $('day-title').textContent = rel || fmtDayLong.format(new Date(d+'T12:00:00Z'));
   $('day-sub').textContent = rel ? fmtDayLong.format(new Date(d+'T12:00:00Z')) : d;
   document.querySelectorAll('[data-jump]').forEach(b => b.setAttribute('aria-pressed', String(addDays(todayStr(), +b.dataset.jump) === d)));
@@ -598,7 +700,7 @@ $('b-next').addEventListener('click', () => setDay(addDays(S.day,1)));
 $('day').addEventListener('change', e => e.target.value && setDay(e.target.value));
 document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => setDay(addDays(todayStr(), +b.dataset.jump))));
 
-const SELECT = 'id, starts_at, ends_at, party_size, status, channel, meal, occasion, remarks, guest_name, deposit_sar, customer_id, customers(full_name, phone_e164, is_vip), reservation_tables(dining_tables(label))';
+const SELECT = 'id, starts_at, ends_at, party_size, status, channel, meal, occasion, remarks, guest_name, deposit_sar, customer_id, customers(full_name, phone_e164, is_vip), reservation_tables(table_id, dining_tables(label))';
 let loadSeq = 0;
 async function loadDay(opts={}){
   if (!S.branch) return;
@@ -637,7 +739,8 @@ function passes(r){
   if (S.occasion && r.occasion !== S.occasion) return false;
   return true;
 }
-function render(){
+function render(){ renderList(); renderLive(); }
+function renderList(){
   const rows = S.rows, act = rows.filter(isActive);
   $('st-active').textContent = act.length;
   $('st-guests').textContent = act.reduce((s,r) => s + r.party_size, 0);
@@ -680,7 +783,7 @@ function empty(title, sub, extra){ return el('div',{class:'empty'}, el('div',{cl
 
 // --- one card ---
 const PRIMARY = { pending:['confirmed','تأكيد'], confirmed:['arrived','وصل الضيف'], arrived:['seated','أجلِس الضيف'], seated:['completed','انتهت الزيارة'] };
-function card(r){
+function card(r, o={}){
   const name = r.guest_name || r.customers?.full_name || '—';
   const phone = r.customers?.phone_e164 || null;
   const tables = (r.reservation_tables || []).map(x => x.dining_tables?.label).filter(Boolean);
@@ -696,13 +799,14 @@ function card(r){
 
   const actions = [];
   if (canAct){
-    const p = PRIMARY[r.status];
-    if (p) actions.push(el('button',{class:'btn primary grow', 'data-act':p[0], onclick:e => setStatus(r, p[0], e.currentTarget)}, ic('i-check'), p[1]));
+    // unconfirmed booking whose time has come (from 30 min before): the guest at the door just needs 'arrived'
+    const p = (r.status === 'pending' && Date.now() >= Date.parse(r.starts_at) - 30*60000) ? ['arrived','وصل الضيف'] : PRIMARY[r.status];
+    if (p) actions.push(el('button',{class:'btn primary grow', 'data-act':p[0], onclick:async e => { await setStatus(r, p[0], e.currentTarget); o.onDone && o.onDone(); }}, ic('i-check'), p[1]));
     else if (done) actions.push(el('div',{class:'grow', style:'color:var(--ink-3);font-size:13.5px'}, r.status === 'completed' ? 'انتهت الزيارة' : ''));
   } else actions.push(el('div',{class:'grow'}));
   if (phone) actions.push(el('a',{class:'btn square', href:'tel:' + phone, 'aria-label':'اتصال'}, ic('i-phone')),
                          el('a',{class:'btn square', href:waLink(phone), target:'_blank', rel:'noopener', 'aria-label':'واتساب'}, ic('i-chat')));
-  if (canAct) actions.push(el('button',{class:'btn square', 'aria-label':'المزيد', 'aria-haspopup':'menu', onclick:e => openMenu(r, e.currentTarget.closest('.card'))}, ic('i-more')));
+  if (canAct && !o.noMenu) actions.push(el('button',{class:'btn square', 'aria-label':'المزيد', 'aria-haspopup':'menu', onclick:e => openMenu(r, e.currentTarget.closest('.card'))}, ic('i-more')));
 
   const node = el('article',{class:'card' + (isSpecial(r) && !done ? ' special' : '') + (done ? ' done' : ''), 'data-id':r.id},
     el('div',{class:'c-top'},
@@ -730,6 +834,7 @@ function openMenu(r, cardEl){
   const items = [];
   const add = (label, icon, fn, cls) => items.push(el('button',{class:cls || '', role:'menuitem', onclick:()=>{ closeMenu(); fn(); }}, ic(icon), label));
   add('تعديل الحجز', 'i-edit', () => openSheet(r));
+  if (['pending','confirmed','arrived','seated'].includes(r.status)) add('تغيير الطاولة', 'i-table', () => changeTable(r));
   if (r.status === 'pending') add('وصل الضيف', 'i-check', () => setStatus(r, 'arrived'));
   if (['pending','confirmed','arrived'].includes(r.status)) add('أجلِس مباشرة', 'i-table', () => setStatus(r, 'seated'));
   if (['pending','confirmed'].includes(r.status)) add('لم يحضر', 'i-x', () => setStatus(r, 'no_show'), 'danger');
@@ -824,20 +929,20 @@ function chipGroup(boxId, items, current, onPick){
 }
 function drawSheetChips(){
   const party = +$('n-party').value;
-  chipGroup('party-chips', PARTY_CHIPS.map(n => [n, String(n)]), party, v => { $('n-party').value = v; drawSheetChips(); clearMsg(); });
+  chipGroup('party-chips', PARTY_CHIPS.map(n => [n, String(n)]), party, v => { $('n-party').value = v; drawSheetChips(); clearMsg(); recheckPick(); });
   const t = todayStr();
-  chipGroup('date-chips', [[t,'اليوم'],[addDays(t,1),'غداً'],[addDays(t,2),'بعد غد']], $('n-date').value, v => { $('n-date').value = v; drawSheetChips(); clearMsg(); });
-  chipGroup('time-chips', TIME_CHIPS.map(x => [x, x]), $('n-time').value, v => { $('n-time').value = v; drawSheetChips(); clearMsg(); });
+  chipGroup('date-chips', [[t,'اليوم'],[addDays(t,1),'غداً'],[addDays(t,2),'بعد غد']], $('n-date').value, v => { $('n-date').value = v; drawSheetChips(); clearMsg(); recheckPick(); });
+  chipGroup('time-chips', TIME_CHIPS.map(x => [x, x]), $('n-time').value, v => { $('n-time').value = v; drawSheetChips(); clearMsg(); recheckPick(); });
   chipGroup('channel-chips', CH_CHOICES.map(c => [c, CHANNEL[c][0], CHANNEL[c][1]]), fChannel, v => { fChannel = v; drawSheetChips(); });
   chipGroup('occasion-chips', [[null,'بدون'], ...OCC_CHOICES.map(o => [o, OCC[o][0], OCC[o][1]])], fOccasion, v => { fOccasion = v; drawSheetChips(); });
 }
-$('p-minus').addEventListener('click', () => { $('n-party').value = Math.max(1, (+$('n-party').value || 1) - 1); drawSheetChips(); clearMsg(); });
-$('p-plus').addEventListener('click', () => { $('n-party').value = Math.min(500, (+$('n-party').value || 0) + 1); drawSheetChips(); clearMsg(); });
-['n-party','n-date','n-time'].forEach(id => $(id).addEventListener('input', () => { drawSheetChips(); clearMsg(); }));
+$('p-minus').addEventListener('click', () => { $('n-party').value = Math.max(1, (+$('n-party').value || 1) - 1); drawSheetChips(); clearMsg(); recheckPick(); });
+$('p-plus').addEventListener('click', () => { $('n-party').value = Math.min(500, (+$('n-party').value || 0) + 1); drawSheetChips(); clearMsg(); recheckPick(); });
+['n-party','n-date','n-time'].forEach(id => $(id).addEventListener('input', () => { drawSheetChips(); clearMsg(); recheckPick(); }));
 function clearMsg(){ notice('sheet-msg',''); S.dupOk = false; }
 
-function openSheet(r){
-  S.editing = r || null; S.guest = null; S.dupOk = false; clearHints();
+function openSheet(r, preset={}){
+  S.editing = r || null; S.guest = null; S.dupOk = false; S.walkIn = !!preset.walkIn; clearHints();
   $('sheet-title').textContent = r ? 'تعديل الحجز' : 'حجز جديد';
   $('b-save').textContent = r ? 'حفظ التعديل' : 'احجز';
   $('b-check').classList.toggle('hidden', !!r);
@@ -851,8 +956,12 @@ function openSheet(r){
     for (const id of ['n-phone','n-name','n-remarks']) $(id).value = '';
     $('n-party').value = 2; $('n-date').value = S.day;
     $('n-time').value = (S.day === todayStr()) ? nextSlot() : '20:00';
-    fChannel = 'phone'; fOccasion = null; $('n-vip').checked = false;
+    fChannel = preset.channel || 'phone'; fOccasion = null; $('n-vip').checked = false;
+    if (preset.time) $('n-time').value = preset.time;
   }
+  S.pickIds = r ? tableIdsOf(r) : (preset.tableIds || []);
+  $('sheet-title').textContent = S.walkIn ? 'ضيف بدون حجز — جلوس الآن' : $('sheet-title').textContent;
+  updateTableField();
   $('guest-box').replaceChildren(); notice('sheet-msg','');
   drawSheetChips(); updateVipVisibility();
   $('scrim').classList.remove('hidden'); $('sheet').classList.remove('hidden');
@@ -869,7 +978,7 @@ $('scrim').addEventListener('click', closeSheet);
 document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (openMenuEl) closeMenu(); else if (!$('sheet').classList.contains('hidden')) closeSheet(); } });
 
 function hint(id, text){ const h = $(id + '-hint'); h.textContent = text || ''; h.classList.toggle('hidden', !text); (id === 'n-when' ? $('n-time') : $(id)).classList.toggle('bad', !!text); }
-function clearHints(){ hint('n-phone'); hint('n-name'); hint('n-when'); }
+function clearHints(){ hint('n-phone'); hint('n-name'); hint('n-when'); hint('n-table'); }
 function updateVipVisibility(){ $('vip-field').classList.toggle('hidden', !toE164($('n-phone').value) || toE164($('n-phone').value) === 'INVALID'); }
 
 // guest lookup by phone: auto-fill name + real history
@@ -911,7 +1020,8 @@ function readForm(){
   if (!date || !time){ hint('n-when','اختر التاريخ والوقت.'); bad = true; }
   else if (+time.slice(3,5) % 15){ hint('n-when','اختر وقتاً على ربع ساعة (00، 15، 30، 45).'); bad = true; }
   if (bad) return null;
-  return { phone, name, party, date, time, startsAt: `${date}T${time}:00${OFFSET}`, remarks: $('n-remarks').value.trim(), vip: $('n-vip').checked };
+  const calDate = +time.slice(0,2) < 5 ? addDays(date,1) : date;   // 00:30 on tonight's service = tomorrow's calendar date
+  return { phone, name, party, date, time, startsAt: `${calDate}T${time}:00${OFFSET}`, remarks: $('n-remarks').value.trim(), vip: $('n-vip').checked };
 }
 function altChips(list){
   if (!list || !list.length) return null;
@@ -951,11 +1061,15 @@ $('b-save').addEventListener('click', () => withBusy($('b-save'), async () => {
     }
   }
   const { data, error } = await sb.rpc('create_reservation', { p_branch_id: S.branch.id, p_starts_at: f.startsAt, p_party_size: f.party,
-    p_guest_name: f.name, p_phone_e164: f.phone, p_channel: fChannel, p_occasion: fOccasion, p_remarks: f.remarks || null, p_is_demo: true });
+    p_guest_name: f.name, p_phone_e164: f.phone, p_channel: fChannel, p_occasion: fOccasion, p_remarks: f.remarks || null,
+    p_table_ids: S.pickIds.length ? S.pickIds : null, p_is_demo: true });   // no choice = engine picks the best table
   if (error) throw error;
+  if (!data.ok && data.reason === 'table_just_taken'){ S.dupOk = false; S.pickIds = []; updateTableField(); hint('n-table','هذه الطاولة حُجزت للتو. اختر طاولة أخرى.'); return; }
   if (!data.ok){ S.dupOk = false; notice('sheet-msg', reason(data.reason), 'err', data.alternatives?.length ? el('div',{}, el('div',{style:'margin-top:8px;font-size:13px'}, 'أوقات متاحة قريبة:'), altChips(data.alternatives)) : null); return; }
   if (data.customer_id) await syncVip(data.customer_id, f.vip);
+  const wasWalkIn = S.walkIn;
   closeSheet();
+  if (wasWalkIn) await writeStatus(data.reservation_id, 'seated');
   toast(`تم الحجز ✓ ${f.name} · ${hm(data.starts_at)} · ${data.tables.join(' + ')}` + (data.deposit_required ? ` · بانتظار عربون ${data.deposit_sar} ر.س` : ''));
   if (S.day !== f.date) setDay(f.date); else await loadDay({silent:true});
   flashWhenReady(data.reservation_id);
@@ -972,11 +1086,13 @@ async function saveEdit(f){
   if (fOccasion !== (r.occasion || null)){ if (fOccasion) args.p_occasion = fOccasion; else args.p_clear_occasion = true; }
   if (f.remarks !== (r.remarks || '')) args.p_remarks = f.remarks;          // '' clears
   if (fChannel !== r.channel) args.p_channel = fChannel;
+  if (S.pickIds.length && !sameSet(tableIdsOf(r), S.pickIds)) args.p_table_ids = S.pickIds;   // only when staff changed the table; otherwise the engine re-picks if time/party moved
   const vipChanged = f.phone && f.vip !== !!r.customers?.is_vip;
   if (Object.keys(args).length === 1 && !vipChanged){ closeSheet(); toast('لا توجد تغييرات'); return; }
   if (Object.keys(args).length > 1){
     const { data, error } = await sb.rpc('update_reservation', args);
-    if (error){ notice('sheet-msg', /function .*update_reservation/i.test(error.message) ? 'التعديل غير مفعّل بعد: شغّل ملف 05 في Supabase.' : 'لم يُحفظ التعديل.'); return; }
+    if (error){ notice('sheet-msg', /update_reservation/i.test(error.message) ? (args.p_table_ids ? 'تغيير الطاولة يحتاج تحديث قاعدة البيانات: شغّل ملف 07 في Supabase.' : 'التعديل غير مفعّل بعد: شغّل ملف 05 في Supabase.') : 'لم يُحفظ التعديل.'); return; }
+    if (!data.ok && data.reason === 'table_just_taken'){ hint('n-table','الطاولة المختارة محجوزة في هذا الوقت. اختر غيرها.'); return; }
     if (!data.ok){ notice('sheet-msg', reason(data.reason), 'err', data.alternatives?.length ? el('div',{}, el('div',{style:'margin-top:8px;font-size:13px'}, 'أوقات متاحة قريبة:'), altChips(data.alternatives)) : null); return; }
   }
   if (vipChanged){
@@ -994,8 +1110,382 @@ async function syncVip(customerId, vip){
   await sb.from('customers').update({ is_vip: vip }).eq('id', customerId);
 }
 
+// ======================================================================
+// TABLES & FLOOR PLAN
+// ======================================================================
+const TCOLS_BASE = 'id, label, min_seats, max_seats, area, combinable, is_active';
+const TCOLS_GEOM = TCOLS_BASE + ', shape, pos_x, pos_y, width, height, rotation';
+const AREA = { main:'الصالة', vip_room:'غرفة VIP', private_room:'غرفة خاصة', terrace:'تراس', bar:'البار' };
+const SHAPE = { square:'مربعة', round:'دائرية', rect:'مستطيلة' };
+const byLabel = (a,b) => a.label.localeCompare(b.label, 'en', { numeric:true });
+const canDesign = () => ['owner','manager'].includes(S.role);
+const tableIdsOf = r => (r.reservation_tables || []).map(x => x.table_id).filter(Boolean);
+const sameSet = (a,b) => a.length === b.length && a.every(x => b.includes(x));
+const labelsOf = ids => ids.map(id => S.tables.find(t => t.id === id)?.label || '?');
+const seatsOf = ids => ids.reduce((s,id) => s + (S.tables.find(t => t.id === id)?.max_seats || 0), 0);
+const BLOCKING = ['pending','confirmed','arrived','seated'];                // same rule as the database
+
+async function loadTables(){
+  if (!S.branch) return;
+  let { data, error } = await sb.from('dining_tables').select(TCOLS_GEOM).eq('branch_id', S.branch.id).eq('is_active', true);
+  S.geom = !error;
+  if (error) ({ data } = await sb.from('dining_tables').select(TCOLS_BASE).eq('branch_id', S.branch.id).eq('is_active', true));
+  S.tables = (data || []).sort(byLabel);
+}
+async function loadPolicy(){
+  const { data } = await sb.from('booking_policies').select('default_duration_min, large_party_threshold, large_party_duration_min').eq('branch_id', S.branch?.id).limit(1);
+  S.policy = (data && data[0]) || { default_duration_min:90, large_party_threshold:8, large_party_duration_min:120 };
+}
+const durFor = party => party >= S.policy.large_party_threshold ? S.policy.large_party_duration_min : S.policy.default_duration_min;
+
+// --- geometry (units: 0..100 across the floor width) ---
+function sizeFor(seats, shape){
+  let w, h;
+  if (seats <= 2){ w = h = 12; } else if (seats <= 4){ w = h = 15; } else if (seats <= 6){ w = 21; h = 14; }
+  else if (seats <= 8){ w = 25; h = 14; } else { w = 29; h = 16; }
+  if (shape === 'round'){ w = h = Math.round(Math.max(w,h) * .9); }
+  if (shape === 'square' && seats > 4){ w = h = Math.max(w,h) - 4; }
+  return { w, h };
+}
+function geomOf(t){
+  const shape = t.shape || (t.max_seats > 4 ? 'rect' : 'square');
+  const base = sizeFor(t.max_seats, shape);
+  let w = +t.width || base.w, h = +t.height || base.h;
+  if (+t.rotation === 90) [w, h] = [h, w];
+  return { x: +t.pos_x || 0, y: +t.pos_y || 0, w, h, shape };
+}
+function withLayout(tables){                                  // tables never placed get a tidy grid position
+  const out = tables.map(t => ({ ...t }));
+  const placed = out.filter(t => t.pos_x != null && t.pos_y != null);
+  let x = 4, y = placed.length ? Math.max(...placed.map(t => geomOf(t).y + geomOf(t).h)) + 6 : 4, rowH = 0;
+  for (const t of out){
+    if (t.pos_x != null && t.pos_y != null) continue;
+    const g = geomOf(t);
+    if (x + g.w > 97){ x = 4; y += rowH + 6; rowH = 0; }
+    t.pos_x = x; t.pos_y = y; t._auto = true; x += g.w + 6; rowH = Math.max(rowH, g.h);
+  }
+  return out;
+}
+
+// --- one renderer for live map, picker and designer ---
+function renderFloor(box, tables, o){
+  const W = box.clientWidth || 340, k = W / 100;
+  const H = Math.max(60, ...tables.map(t => { const g = geomOf(t); return g.y + g.h + 6; }));
+  box.style.height = Math.round(H * k) + 'px';
+  box.style.backgroundSize = `${5*k}px ${5*k}px`;
+  box.classList.toggle('editing', o.mode === 'edit');
+  if (!tables.length){ box.style.height = ''; box.replaceChildren(empty('لا توجد طاولات', canDesign() ? 'اضغط «تصميم» لإضافة طاولاتك.' : '')); return; }
+  box.replaceChildren(...tables.map(t => {
+    const g = geomOf(t), st = o.stateOf(t) || {};
+    const small = g.w * k < 46 || g.h * k < 40;
+    const n = el('div', { class: `ft ${g.shape === 'round' ? 'round ' : ''}${t.area === 'vip_room' ? 'vip ' : ''}${st.cls || ''}`, 'data-tid': t.id,
+        role:'button', tabindex:'0', 'aria-label': `طاولة ${t.label}، ${t.max_seats} مقاعد${st.aria ? '، ' + st.aria : ''}`,
+        style: `left:${g.x*k}px;top:${g.y*k}px;width:${g.w*k}px;height:${g.h*k}px` },
+      el('b', {}, t.label), small ? null : el('small', {}, st.line ?? `${t.max_seats} مقاعد`));
+    if (o.mode === 'edit') n.addEventListener('pointerdown', e => dragTable(e, t, n, k));
+    else { n.addEventListener('click', () => o.onTap(t, st)); n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); o.onTap(t, st); } }); }
+    return n;
+  }));
+}
+
+// ---------------- live floor ----------------
+function floorAtMs(){
+  if (S.floorAt === 'now') return Date.now();
+  const cal = +S.floorAt.slice(0,2) < 5 ? addDays(S.day, 1) : S.day;
+  return Date.parse(`${cal}T${S.floorAt}:00${OFFSET}`);
+}
+function liveState(t){
+  const at = floorAtMs();
+  const list = S.rows.filter(r => BLOCKING.includes(r.status) && tableIdsOf(r).includes(t.id)).sort((a,b) => a.starts_at < b.starts_at ? -1 : 1);
+  const occ = list.find(r => ['arrived','seated'].includes(r.status) && Date.parse(r.starts_at) - 30*60000 <= at)          // guests in the room stay until finished
+           || list.find(r => Date.parse(r.starts_at) <= at && at < Date.parse(r.ends_at));
+  const first = r => (r.guest_name || '').trim().split(/\s+/)[0];
+  if (occ){
+    const inRoom = ['arrived','seated'].includes(occ.status);
+    const late = !inRoom && at > Date.parse(occ.starts_at) + 15*60000;
+    return { kind: inRoom ? 'busy' : 'due', cls: inRoom ? 'busy' : ('due' + (late ? ' late' : '')), res: occ,
+             line: inRoom ? first(occ) : (late ? 'متأخر · ' + hm(occ.starts_at) : hm(occ.starts_at) + ' ' + first(occ)),
+             aria: inRoom ? 'فيها ضيوف' : (late ? 'الضيف متأخر' : 'بانتظار الضيف') };
+  }
+  const next = list.find(r => Date.parse(r.starts_at) > at);
+  if (next && Date.parse(next.starts_at) - at <= 90*60000) return { kind:'soon', cls:'soon', res: next, line: 'محجوزة ' + hm(next.starts_at), aria: 'محجوزة الساعة ' + hm(next.starts_at) };
+  return { kind:'free', cls:'free', next, line: next ? 'التالي ' + hm(next.starts_at) : `${t.max_seats} مقاعد`, aria: 'فاضية' };
+}
+function renderLive(){
+  if (S.view !== 'floor' || S.draft) return;
+  const isToday = S.day === todayStr();
+  const hours = [...new Set([...S.rows.filter(r => BLOCKING.includes(r.status)).map(r => hm(r.starts_at)), '13:00','14:00','19:00','20:00','21:00','22:00'])]
+    .sort((a,b) => ((+a.slice(0,2) < 5 ? '2' : '1') + a).localeCompare((+b.slice(0,2) < 5 ? '2' : '1') + b));
+  const opts = [...(isToday ? [['now','الآن']] : []), ...hours.map(h => [h, h])];
+  if (!opts.some(([v]) => v === S.floorAt)) S.floorAt = opts[0][0];
+  $('floor-times').replaceChildren(...opts.map(([v,l]) => el('button', { class:'chip num', 'aria-pressed': String(v === S.floorAt), onclick:() => { S.floorAt = v; renderLive(); } }, l)));
+  $('b-edit-layout').classList.toggle('hidden', !canDesign());
+  $('floor-banner').replaceChildren(S.geom ? '' : el('div',{class:'banner', style:'background:var(--amber-soft);color:var(--amber)'}, 'لحفظ تصميم المخطط وتغيير الطاولات، شغّل ملف 07 في Supabase.'));
+  const tables = withLayout(S.tables);
+  const states = tables.map(liveState);
+  const count = k => states.filter(s => s.kind === k).length;
+  $('floorsum').replaceChildren(
+    el('span',{}, el('i',{class:'lg-free'}), `فاضية ${count('free')}`), el('span',{}, el('i',{class:'lg-busy'}), `فيها ضيوف ${count('busy')}`),
+    el('span',{}, el('i',{class:'lg-due'}), `بانتظار الضيف ${count('due')}`), el('span',{}, el('i',{class:'lg-soon'}), `محجوزة قريباً ${count('soon')}`));
+  renderFloor($('floor'), tables, { mode:'live', stateOf: liveState, onTap: openTableInfo });
+}
+
+// tabs
+document.querySelectorAll('#tabs [data-tab]').forEach(b => b.addEventListener('click', () => {
+  S.view = b.dataset.tab;
+  document.querySelectorAll('#tabs [data-tab]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  $('list-pane').classList.toggle('hidden', S.view !== 'list'); $('floor-pane').classList.toggle('hidden', S.view !== 'floor');
+  render();
+}));
+let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => S.draft ? renderEdit() : renderLive(), 120); });
+
+// ---------------- generic extra sheets ----------------
+function openS(sheet, scrim){ $(scrim).classList.remove('hidden'); $(sheet).classList.remove('hidden');
+  requestAnimationFrame(() => { $(scrim).classList.add('on'); $(sheet).classList.add('on'); }); }
+function closeS(sheet, scrim){ $(scrim).classList.remove('on'); $(sheet).classList.remove('on');
+  setTimeout(() => { $(scrim).classList.add('hidden'); $(sheet).classList.add('hidden'); }, 260); }
+const closeT = () => closeS('tsheet','tscrim');
+$('b-tsheet-close').addEventListener('click', closeT); $('tscrim').addEventListener('click', closeT);
+
+// tap a table on the live map
+function openTableInfo(t){
+  const st = liveState(t), at = floorAtMs();
+  $('tsheet-title').textContent = `${t.label} · ${t.max_seats} مقاعد · ${AREA[t.area] || ''}`;
+  const today = S.rows.filter(r => BLOCKING.includes(r.status) && tableIdsOf(r).includes(t.id)).sort((a,b) => a.starts_at < b.starts_at ? -1 : 1);
+  const later = today.filter(r => r !== st.res && Date.parse(r.starts_at) > at);
+  const head = { busy:'فيها ضيوف الآن', due: st.cls.includes('late') ? 'الضيف متأخر' : 'بانتظار وصول الضيف', soon:'فاضية — لكنها محجوزة قريباً', free:'فاضية' }[st.kind];
+  $('tsheet-body').replaceChildren(
+    el('div',{class:'status st-' + ({busy:'seated', due:'pending', soon:'confirmed', free:'completed'}[st.kind]), style:'margin:4px 0 8px'}, head),
+    st.res ? card(st.res, { noMenu:true, onDone: () => { closeT(); } }) : null,
+    later.length ? el('div',{class:'sec-t'}, 'حجوزات لاحقة على هذه الطاولة') : null,
+    ...later.map(r => el('div',{class:'ti-line'}, el('span',{class:'num'}, hm(r.starts_at)), el('b',{}, r.guest_name || '—'), el('span',{}, `${r.party_size} أشخاص`))));
+  const foot = [];
+  if (S.role !== 'viewer'){
+    if (st.kind === 'free' && S.day === todayStr() && S.floorAt === 'now')
+      foot.push(el('button',{class:'btn primary grow', onclick:() => { closeT(); openSheet(null, { tableIds:[t.id], channel:'walk_in', walkIn:true, time: nowSlotDown() }); }}, ic('i-walk'), 'ضيف بدون حجز'));
+    foot.push(el('button',{class:'btn' + (foot.length ? '' : ' primary grow'), onclick:() => { closeT(); openSheet(null, { tableIds:[t.id], time: S.floorAt === 'now' ? undefined : S.floorAt }); }}, ic('i-plus'), 'حجز عليها'));
+  }
+  $('tsheet-foot').replaceChildren(...foot); $('tsheet-foot').classList.toggle('hidden', !foot.length);
+  openS('tsheet','tscrim');
+}
+function nowSlotDown(){ const [h,m] = hm(new Date().toISOString()).split(':').map(Number); return String(h).padStart(2,'0') + ':' + String(Math.floor(m/15)*15).padStart(2,'0'); }
+
+// ---------------- table picker (manual choice) ----------------
+let P = null;    // picker context
+function updateTableField(){
+  const has = S.pickIds.length;
+  $('n-table').classList.toggle('empty', !has);
+  $('n-table-text').textContent = has ? `${labelsOf(S.pickIds).join(' + ')} · ${seatsOf(S.pickIds)} مقاعد` : 'تلقائي — أنسب طاولة';
+}
+async function rowsForDay(d){
+  if (d === S.day) return S.rows;
+  const [from, to] = dayRange(d);
+  const { data } = await sb.from('reservations').select(SELECT).eq('branch_id', S.branch.id).gte('starts_at', from).lt('starts_at', to);
+  return data || [];
+}
+function windowOf(date, time, party, keep){
+  const cal = +time.slice(0,2) < 5 ? addDays(date, 1) : date;
+  const s = Date.parse(`${cal}T${time}:00${OFFSET}`);
+  const mins = keep ? keep : durFor(party);
+  return [s, s + mins*60000];
+}
+function busyMap(rows, win, excludeId){
+  const m = {};
+  for (const r of rows){
+    if (r.id === excludeId || !BLOCKING.includes(r.status)) continue;
+    const s = Date.parse(r.starts_at), e = Date.parse(r.ends_at);
+    if (s < win[1] && win[0] < e) for (const tid of tableIdsOf(r)) m[tid] = r;
+  }
+  return m;
+}
+async function openPicker(ctx){
+  P = { ...ctx, sel: [...(ctx.ids || [])] };
+  P.rows = await rowsForDay(ctx.date);
+  P.win = windowOf(ctx.date, ctx.time, ctx.party, ctx.keepMins);
+  P.busy = busyMap(P.rows, P.win, ctx.excludeId);
+  const free = S.tables.filter(t => !P.busy[t.id] && t.min_seats <= ctx.party && t.max_seats >= ctx.party).sort((a,b) => a.max_seats - b.max_seats || byLabel(a,b));
+  P.suggest = free[0]?.id || null;
+  const rel = relDay(ctx.date) || fmtDayShort.format(new Date(ctx.date + 'T12:00:00Z'));
+  $('pick-info').textContent = `${rel} · ${ctx.time} حتى ${hm(new Date(P.win[1]).toISOString())} · ${ctx.party} أشخاص`;
+  openS('psheet','pscrim');
+  requestAnimationFrame(drawPicker);
+}
+function drawPicker(){
+  renderFloor($('pfloor'), withLayout(S.tables), { mode:'pick', onTap: pickTap, stateOf: t => {
+    const b = P.busy[t.id];
+    if (b) return { cls:'blocked', line: `${hm(b.starts_at)}–${hm(b.ends_at)}`, aria:'محجوزة ' + hm(b.starts_at) };
+    if (P.sel.includes(t.id)) return { cls:'sel', line:`${t.max_seats} مقاعد`, aria:'مختارة' };
+    return { cls:'free' + (t.id === P.suggest ? ' suggest' : ''), line:`${t.max_seats} مقاعد`, aria: t.id === P.suggest ? 'متاحة، الأنسب' : 'متاحة' };
+  }});
+  const seats = seatsOf(P.sel), short = P.sel.length && seats < P.party;
+  $('picksum').className = 'picksum' + (short ? ' warn' : '');
+  $('picksum').textContent = !P.sel.length ? 'اضغط على طاولة متاحة (يمكن اختيار أكثر من واحدة)'
+    : `${labelsOf(P.sel).join(' + ')} · ${seats} مقاعد` + (short ? ` — أقل من العدد (${P.party})` : '');
+}
+function pickTap(t){
+  const b = P.busy[t.id];
+  if (b){ const nm = (b.guest_name || '').trim(); toast(`${t.label} محجوزة ${hm(b.starts_at)}–${hm(b.ends_at)} · ${nm.length > 24 ? nm.slice(0,24) + '…' : nm}`, { ms:2500 }); return; }
+  P.sel = P.sel.includes(t.id) ? P.sel.filter(x => x !== t.id) : [...P.sel, t.id];
+  drawPicker();
+}
+const closeP = () => closeS('psheet','pscrim');
+$('b-psheet-close').addEventListener('click', closeP); $('pscrim').addEventListener('click', closeP);
+$('b-pick-done').addEventListener('click', async () => { const done = P.onDone; const ids = [...P.sel]; closeP(); await done(ids); });
+
+// from the booking form
+$('n-table').addEventListener('click', () => {
+  const party = parseInt($('n-party').value, 10) || 1, date = $('n-date').value, time = $('n-time').value;
+  if (!date || !time){ hint('n-when','اختر التاريخ والوقت أولاً.'); return; }
+  const r = S.editing;
+  const keep = r && party === r.party_size ? Math.round((Date.parse(r.ends_at) - Date.parse(r.starts_at)) / 60000) : null;
+  openPicker({ date, time, party, excludeId: r?.id, keepMins: keep, ids: S.pickIds, onDone: ids => { S.pickIds = ids; hint('n-table'); updateTableField(); } });
+});
+// time / date / party changed after choosing: make sure the chosen tables are still free
+let rcT;
+function recheckPick(){
+  clearTimeout(rcT);
+  rcT = setTimeout(async () => {
+    if (!S.pickIds.length) return;
+    const party = parseInt($('n-party').value, 10) || 1, date = $('n-date').value, time = $('n-time').value;
+    if (!date || !time) return;
+    const r = S.editing;
+    const keep = r && party === r.party_size ? Math.round((Date.parse(r.ends_at) - Date.parse(r.starts_at)) / 60000) : null;
+    const busy = busyMap(await rowsForDay(date), windowOf(date, time, party, keep), r?.id);
+    const lost = S.pickIds.filter(id => busy[id]);
+    if (lost.length){ S.pickIds = S.pickIds.filter(id => !busy[id]); updateTableField(); hint('n-table', `${labelsOf(lost).join(' + ')} محجوزة في الوقت الجديد — اختر طاولة أخرى.`); }
+  }, 250);
+}
+// from a card menu: move a booking to other tables
+function changeTable(r){
+  openPicker({ date: serviceDay(r.starts_at), time: hm(r.starts_at), party: r.party_size, excludeId: r.id,
+    keepMins: Math.round((Date.parse(r.ends_at) - Date.parse(r.starts_at)) / 60000), ids: tableIdsOf(r),
+    onDone: async ids => {
+      if (!ids.length || sameSet(ids, tableIdsOf(r))) return;
+      const { data, error } = await sb.rpc('update_reservation', { p_reservation_id: r.id, p_table_ids: ids });
+      if (error){ toast(/update_reservation/i.test(error.message) ? 'تغيير الطاولة يحتاج ملف 07 في Supabase.' : 'لم يتم التغيير.', { error:true }); return; }
+      if (!data.ok){ toast(reason(data.reason), { error:true }); return; }
+      toast(`نُقل ${r.guest_name || 'الحجز'} إلى ${data.tables.join(' + ')} ✓`);
+      await loadDay({ silent:true }); flashWhenReady(r.id);
+    } });
+}
+
+// ---------------- designer (owner / manager) ----------------
+$('b-edit-layout').addEventListener('click', () => {
+  if (!S.geom){ toast('شغّل ملف 07 في Supabase أولاً لحفظ التصميم.', { error:true }); return; }
+  S.draft = withLayout(S.tables).map(t => ({ ...t, _dirty: !!t._auto }));
+  ['tabs','b-new','floor-times','b-edit-layout','floorsum'].forEach(id => $(id).classList.add('hidden'));
+  ['edittools','edit-hint'].forEach(id => $(id).classList.remove('hidden'));
+  renderEdit();
+});
+function renderEdit(){
+  const live = S.draft.filter(t => !t._deleted);
+  const box = t => { const g = geomOf(t); return [g.x, g.y, g.x + g.w, g.y + g.h]; };
+  const hit = (a, b) => { const A = box(a), B = box(b); return A[0] < B[2] - 0.5 && B[0] < A[2] - 0.5 && A[1] < B[3] - 0.5 && B[1] < A[3] - 0.5; };
+  const clash = new Set(); live.forEach((a,i) => live.slice(i+1).forEach(b => { if (hit(a,b)){ clash.add(a.id); clash.add(b.id); } }));
+  S.clash = clash.size;
+  renderFloor($('floor'), live, { mode:'edit', stateOf: t => ({ cls: clash.has(t.id) ? 'overlap' : (t._dirty ? 'dirty' : ''), line: clash.has(t.id) ? 'متداخلة' : `${t.max_seats} مقاعد` }) });
+  const n = S.draft.filter(t => t._dirty).length;
+  $('b-save-layout').textContent = clash.size ? 'طاولات متداخلة' : (n ? `حفظ المخطط (${n})` : 'حفظ المخطط');
+  $('b-save-layout').disabled = !!clash.size;
+}
+function exitEdit(){
+  S.draft = null;
+  ['edittools','edit-hint'].forEach(id => $(id).classList.add('hidden'));
+  ['tabs','floor-times','floorsum'].forEach(id => $(id).classList.remove('hidden'));
+  $('b-new').classList.toggle('hidden', S.role === 'viewer');
+  renderLive();
+}
+$('b-cancel-layout').addEventListener('click', exitEdit);
+function dragTable(e, t, node, k){
+  e.preventDefault();
+  node.setPointerCapture(e.pointerId);
+  const sx = e.clientX, sy = e.clientY, ox = +t.pos_x, oy = +t.pos_y, g = geomOf(t);
+  let moved = false;
+  const move = ev => {
+    const dx = (ev.clientX - sx) / k, dy = (ev.clientY - sy) / k;
+    if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
+    moved = true; node.classList.add('dragging');
+    t.pos_x = Math.min(100 - g.w, Math.max(0, Math.round(ox + dx)));
+    t.pos_y = Math.min(400 - g.h, Math.max(0, Math.round(oy + dy)));
+    node.style.left = t.pos_x * k + 'px'; node.style.top = t.pos_y * k + 'px';
+  };
+  const up = () => {
+    node.removeEventListener('pointermove', move); node.removeEventListener('pointerup', up); node.removeEventListener('pointercancel', up);
+    if (moved){ t._dirty = true; renderEdit(); } else openTableEditor(t);
+  };
+  node.addEventListener('pointermove', move); node.addEventListener('pointerup', up); node.addEventListener('pointercancel', up);
+}
+$('b-add-table').addEventListener('click', () => {
+  const live = S.draft.filter(t => !t._deleted);
+  const nums = live.map(t => +(t.label.match(/\d+/) || [0])[0]);
+  const bottom = live.length ? Math.max(...live.map(t => geomOf(t).y + geomOf(t).h)) : 0;
+  const t = { id: 'new-' + Math.random().toString(36).slice(2), label: 'T' + (Math.max(0, ...nums) + 1), min_seats: 1, max_seats: 4, area: 'main',
+              combinable: true, shape: 'square', rotation: 0, pos_x: 4, pos_y: bottom + 6, width: null, height: null, _new: true, _dirty: true };
+  S.draft.push(t); renderEdit(); openTableEditor(t);
+});
+function openTableEditor(t){
+  let shape = geomOf(t).shape, area = t.area || 'main';
+  $('tsheet-title').textContent = t._new ? 'طاولة جديدة' : `تعديل ${t.label}`;
+  const chips = (items, cur, onPick, id) => el('div',{class:'chips', id}, items.map(([v,l]) => el('button',{type:'button', class:'chip', 'aria-pressed':String(v === cur), onclick:() => onPick(v)}, l)));
+  const drawChips = () => {
+    $('te-shape').replaceWith(chips(Object.entries(SHAPE), shape, v => { shape = v; drawChips(); }, 'te-shape'));
+    $('te-area').replaceWith(chips(Object.entries(AREA), area, v => { area = v; drawChips(); }, 'te-area'));
+  };
+  $('tsheet-body').replaceChildren(
+    el('div',{class:'field', style:'margin-top:4px'}, el('label',{for:'te-label'}, 'اسم / رقم الطاولة'), el('input',{id:'te-label', class:'input', value:t.label, maxlength:'40', autocomplete:'off'})),
+    el('div',{class:'row2'},
+      el('div',{class:'field'}, el('label',{for:'te-min'}, 'أقل عدد'), el('input',{id:'te-min', class:'input num', type:'number', inputmode:'numeric', min:'1', max:'50', value:String(t.min_seats)})),
+      el('div',{class:'field'}, el('label',{for:'te-max'}, 'أقصى عدد (المقاعد)'), el('input',{id:'te-max', class:'input num', type:'number', inputmode:'numeric', min:'1', max:'50', value:String(t.max_seats)}))),
+    el('div',{class:'field'}, el('div',{class:'lbl'}, 'الشكل'), el('div',{id:'te-shape'})),
+    el('div',{class:'field'}, el('div',{class:'lbl'}, 'المنطقة'), el('div',{id:'te-area'})),
+    el('div',{class:'field'}, el('label',{class:'toggle'}, el('span',{}, 'تدوير 90°'), el('input',{id:'te-rot', type:'checkbox', ...(+t.rotation === 90 ? {checked:true} : {})}))),
+    el('div',{class:'field'}, el('label',{class:'toggle'}, el('span',{}, 'يمكن دمجها مع طاولة مجاورة'), el('input',{id:'te-comb', type:'checkbox', ...(t.combinable ? {checked:true} : {})}))),
+    el('div',{id:'te-msg'}));
+  drawChips();
+  $('tsheet-foot').classList.remove('hidden');
+  $('tsheet-foot').replaceChildren(
+    el('button',{class:'btn danger', onclick:() => deleteDraftTable(t)}, 'حذف'),
+    el('button',{class:'btn primary grow', onclick:() => {
+      const label = $('te-label').value.trim(), mn = parseInt($('te-min').value,10), mx = parseInt($('te-max').value,10);
+      const clash = S.draft.some(x => x !== t && !x._deleted && x.label.trim().toLowerCase() === label.toLowerCase());
+      if (!label) return notice('te-msg','اكتب اسم الطاولة.');
+      if (clash) return notice('te-msg','يوجد طاولة بنفس الاسم.');
+      if (!(mn >= 1 && mx >= mn && mx <= 50)) return notice('te-msg','عدد المقاعد غير صحيح (الأقصى يجب أن يكون ≥ الأقل).');
+      const size = sizeFor(mx, shape);
+      Object.assign(t, { label, min_seats: mn, max_seats: mx, shape, area, combinable: $('te-comb').checked, rotation: $('te-rot').checked ? 90 : 0, width: size.w, height: size.h, _dirty: true });
+      const g = geomOf(t); t.pos_x = Math.min(t.pos_x, 100 - g.w);
+      closeT(); renderEdit();
+    }}, 'تم'));
+  openS('tsheet','tscrim');
+}
+async function deleteDraftTable(t){
+  if (t._new){ S.draft = S.draft.filter(x => x !== t); closeT(); renderEdit(); return; }
+  const { data } = await sb.from('reservation_tables').select('reservation_id, reservations(starts_at, status)').eq('table_id', t.id).eq('is_active', true);
+  const upcoming = (data || []).filter(x => x.reservations && BLOCKING.includes(x.reservations.status) && Date.parse(x.reservations.starts_at) > Date.now() - 4*3600000);
+  if (upcoming.length) return notice('te-msg', `لا يمكن حذفها: عليها ${upcoming.length} حجز قادم. انقل الحجوزات لطاولة أخرى أولاً.`);
+  t._deleted = true; t._dirty = true; closeT(); renderEdit();
+}
+$('b-save-layout').addEventListener('click', async () => {
+  const b = $('b-save-layout'); if (b.disabled) return;
+  const dirty = S.draft.filter(t => t._dirty);
+  if (!dirty.length){ exitEdit(); return; }
+  b.disabled = true; b.replaceChildren(el('span',{class:'spin'}));
+  const geo = t => ({ label: t.label, min_seats: t.min_seats, max_seats: t.max_seats, area: t.area, combinable: !!t.combinable,
+    shape: geomOf(t).shape, rotation: +t.rotation || 0, pos_x: Math.round(+t.pos_x * 10) / 10, pos_y: Math.round(+t.pos_y * 10) / 10,
+    width: +t.width || sizeFor(t.max_seats, geomOf(t).shape).w, height: +t.height || sizeFor(t.max_seats, geomOf(t).shape).h });
+  try {
+    for (const t of dirty.filter(t => t._deleted && !t._new)){ const { error } = await sb.from('dining_tables').update({ is_active:false }).eq('id', t.id); if (error) throw error; }
+    for (const t of dirty.filter(t => !t._deleted && !t._new)){ const { error } = await sb.from('dining_tables').update(geo(t)).eq('id', t.id); if (error) throw error; }
+    const fresh = dirty.filter(t => t._new && !t._deleted).map(t => ({ organization_id: S.org.id, branch_id: S.branch.id, ...geo(t) }));
+    if (fresh.length){ const { error } = await sb.from('dining_tables').insert(fresh); if (error) throw error; }
+    await loadTables(); exitEdit(); toast('تم حفظ المخطط ✓');
+  } catch(e){
+    toast(/duplicate|unique/i.test(e.message || '') ? 'اسم طاولة مكرر. غيّر الاسم واحفظ مجدداً.' : 'لم يُحفظ المخطط: ' + (e.message || ''), { error:true });
+  } finally { b.disabled = false; renderEdit && S.draft && renderEdit(); }
+});
+
 // keep the screen fresh during service (other staff / WhatsApp bookings)
-setInterval(() => { if (document.visibilityState === 'visible' && S.branch && $('sheet').classList.contains('hidden') && !openMenuEl && $('search-view').classList.contains('hidden')) loadDay({silent:true}); }, 60000);
+setInterval(() => { if (document.visibilityState === 'visible' && S.branch && !S.draft && $('sheet').classList.contains('hidden') && $('tsheet').classList.contains('hidden') && !openMenuEl && $('search-view').classList.contains('hidden')) loadDay({silent:true}); }, 60000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.branch) loadDay({silent:true}); });
 
 boot();
